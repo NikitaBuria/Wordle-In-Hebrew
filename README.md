@@ -12,6 +12,7 @@ Wordle in two languages: guess the five-letter word in six tries. Switch between
 - Hebrew (right-to-left, including final letters ך ם ן ף ץ) and English (left-to-right) with one switch
 - Wordle scoring rules, including repeated letters: green = right letter in the right place, yellow = in the word but elsewhere, gray = not in the word
 - The on-screen keyboard keeps each letter's best color
+- A **New game** button when a game ends, and a **?** button that explains how to play
 - Works with the on-screen keyboard or a physical keyboard (Enter to submit, Backspace to delete)
 - Responsive layout that also works on phones
 
