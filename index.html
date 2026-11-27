@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>וורד-לי · Wordle in Hebrew</title>
+    <title>Wordle · Hebrew & English</title>
     <link rel="stylesheet" href="styles.css">
     <script src="wordle.js" defer></script>
 </head>
 <body>
 
 <header>
-    <h1>וורד-לי</h1>
+    <h1 id="title">וורד-לי</h1>
+    <button type="button" id="language-switch">English</button>
 </header>
 
 <main class="game">
-    <div id="board" aria-label="לוח המשחק">
+    <div id="board" aria-label="Game board">
         <div class="row"><div id="1-1" class="cell"></div><div id="1-2" class="cell"></div><div id="1-3" class="cell"></div><div id="1-4" class="cell"></div><div id="1-5" class="cell"></div></div>
         <div class="row"><div id="2-1" class="cell"></div><div id="2-2" class="cell"></div><div id="2-3" class="cell"></div><div id="2-4" class="cell"></div><div id="2-5" class="cell"></div></div>
         <div class="row"><div id="3-1" class="cell"></div><div id="3-2" class="cell"></div><div id="3-3" class="cell"></div><div id="3-4" class="cell"></div><div id="3-5" class="cell"></div></div>
@@ -25,45 +26,8 @@
 
     <p id="message" role="status" aria-live="polite"></p>
 
-    <div id="keyboard">
-        <div class="keyboard-row">
-            <button type="button" class="key" id="ק" onclick="addLetter(this.textContent)">ק</button>
-            <button type="button" class="key" id="ר" onclick="addLetter(this.textContent)">ר</button>
-            <button type="button" class="key" id="א" onclick="addLetter(this.textContent)">א</button>
-            <button type="button" class="key" id="ט" onclick="addLetter(this.textContent)">ט</button>
-            <button type="button" class="key" id="ו" onclick="addLetter(this.textContent)">ו</button>
-            <button type="button" class="key" id="ן" onclick="addLetter(this.textContent)">ן</button>
-            <button type="button" class="key" id="ם" onclick="addLetter(this.textContent)">ם</button>
-            <button type="button" class="key" id="פ" onclick="addLetter(this.textContent)">פ</button>
-        </div>
-        <div class="keyboard-row">
-            <button type="button" class="key" id="ש" onclick="addLetter(this.textContent)">ש</button>
-            <button type="button" class="key" id="ד" onclick="addLetter(this.textContent)">ד</button>
-            <button type="button" class="key" id="ג" onclick="addLetter(this.textContent)">ג</button>
-            <button type="button" class="key" id="כ" onclick="addLetter(this.textContent)">כ</button>
-            <button type="button" class="key" id="ע" onclick="addLetter(this.textContent)">ע</button>
-            <button type="button" class="key" id="י" onclick="addLetter(this.textContent)">י</button>
-            <button type="button" class="key" id="ח" onclick="addLetter(this.textContent)">ח</button>
-            <button type="button" class="key" id="ל" onclick="addLetter(this.textContent)">ל</button>
-            <button type="button" class="key" id="ך" onclick="addLetter(this.textContent)">ך</button>
-            <button type="button" class="key" id="ף" onclick="addLetter(this.textContent)">ף</button>
-        </div>
-        <div class="keyboard-row">
-            <button type="button" class="key wide" id="enter" onclick="submitGuess()">הכנס</button>
-            <button type="button" class="key" id="ז" onclick="addLetter(this.textContent)">ז</button>
-            <button type="button" class="key" id="ס" onclick="addLetter(this.textContent)">ס</button>
-            <button type="button" class="key" id="ב" onclick="addLetter(this.textContent)">ב</button>
-            <button type="button" class="key" id="ה" onclick="addLetter(this.textContent)">ה</button>
-            <button type="button" class="key" id="נ" onclick="addLetter(this.textContent)">נ</button>
-            <button type="button" class="key" id="מ" onclick="addLetter(this.textContent)">מ</button>
-            <button type="button" class="key" id="צ" onclick="addLetter(this.textContent)">צ</button>
-            <button type="button" class="key" id="ת" onclick="addLetter(this.textContent)">ת</button>
-            <button type="button" class="key" id="ץ" onclick="addLetter(this.textContent)">ץ</button>
-            <button type="button" class="key wide" id="delete" onclick="deleteLetter()" aria-label="מחק">
-                <img src="delete-icon.png" alt="">
-            </button>
-        </div>
-    </div>
+    <!-- Built by wordle.js for the current language -->
+    <div id="keyboard"></div>
 </main>
 
 </body>

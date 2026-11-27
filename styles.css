@@ -19,8 +19,23 @@ body {
 }
 
 header {
+    position: relative;
     border-bottom: 1px solid var(--border);
     text-align: center;
+}
+
+#language-switch {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 12px;
+    transform: translateY(-50%);
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
 }
 
 h1 {

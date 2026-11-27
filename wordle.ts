@@ -1,18 +1,78 @@
-// Wordle in Hebrew: guess the 5-letter word in 6 tries.
+// Wordle in Hebrew and English: guess the 5-letter word in 6 tries.
 // Board cells have ids "row-column" (e.g. "1-1" is the first letter of the first row),
-// and every on-screen key has its letter as its id.
+// and every on-screen letter key has its letter as its id.
 
 const WORD_LENGTH = 5;
 const MAX_ROWS = 6;
 
-const WORDS: string[] = [
-    "רשימה", "סיפור", "אגודל", "וורדל", "מניפה", "מריצה", "רכישה", "ענבים", "חביות", "מכונה",
-    "נקישה", "דפדפן", "בקבוק", "עיתון", "שניצל", "ספורט", "גיטרה", "גאנדי", "מונית", "תופסן",
-    "ציפית", "שטרות", "מכולת", "מנורה", "יהודי", "ברירה", "ערכים", "בחינה", "שרביט", "שולחן",
-    "רובוט", "מכלול", "פרחים", "בורגר", "מוותר", "צדדים", "מילון", "מטריה", "פגיעה", "זינוק",
-    "זרנוק", "סגנון", "ציפור", "נקיון", "אתמול", "אתרוג", "מספיק", "מפליק", "מצדיק", "מפליל",
-    "תלמיד", "תרמיל", "תרשים", "חתולה", "אפרוח",
-];
+type LetterResult = "correct" | "present" | "absent";
+
+// Everything that changes between languages lives here; the game logic below is shared.
+interface Language {
+    title: string;
+    direction: "rtl" | "ltr";
+    switchLabel: string; // label of the button that switches to the *other* language
+    keyboardRows: string[];
+    enterLabel: string;
+    words: string[];
+    letterPattern: RegExp; // which physical-keyboard keys count as letters
+    messages: {
+        rowFull: string;
+        tooShort: string;
+        notAWord: string;
+        win: string;
+        lose: (word: string) => string;
+    };
+}
+
+const LANGUAGES: Record<"he" | "en", Language> = {
+    he: {
+        title: "וורד-לי",
+        direction: "rtl",
+        switchLabel: "English",
+        keyboardRows: ["קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"],
+        enterLabel: "הכנס",
+        words: [
+            "רשימה", "סיפור", "אגודל", "וורדל", "מניפה", "מריצה", "רכישה", "ענבים", "חביות", "מכונה",
+            "נקישה", "דפדפן", "בקבוק", "עיתון", "שניצל", "ספורט", "גיטרה", "גאנדי", "מונית", "תופסן",
+            "ציפית", "שטרות", "מכולת", "מנורה", "יהודי", "ברירה", "ערכים", "בחינה", "שרביט", "שולחן",
+            "רובוט", "מכלול", "פרחים", "בורגר", "מוותר", "צדדים", "מילון", "מטריה", "פגיעה", "זינוק",
+            "זרנוק", "סגנון", "ציפור", "נקיון", "אתמול", "אתרוג", "מספיק", "מפליק", "מצדיק", "מפליל",
+            "תלמיד", "תרמיל", "תרשים", "חתולה", "אפרוח",
+        ],
+        letterPattern: /^[א-ת]$/,
+        messages: {
+            rowFull: "השורה כבר מלאה",
+            tooShort: "צריך חמש אותיות",
+            notAWord: "המילה הזו לא קיימת במאגר",
+            win: "כל הכבוד, אתה קוסם אמיתי! ניחשת נכון את המילה וניצחת!",
+            lose: (word) => `לא הצלחת לנחש הפעם :( המילה הייתה ${word}. רענן את הדף כדי לשחק שוב`,
+        },
+    },
+    en: {
+        title: "Wordle",
+        direction: "ltr",
+        switchLabel: "עברית",
+        keyboardRows: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"],
+        enterLabel: "ENTER",
+        words: [
+            "APPLE", "BEACH", "BRAIN", "BREAD", "BRICK", "CHAIR", "CHESS", "CLOUD", "CRANE", "DANCE",
+            "DREAM", "EAGLE", "EARTH", "FLAME", "FROST", "FRUIT", "GHOST", "GLASS", "GRAPE", "HEART",
+            "HORSE", "HOUSE", "JUICE", "KNIFE", "LEMON", "LIGHT", "MAGIC", "MONEY", "MOUSE", "MUSIC",
+            "NIGHT", "OCEAN", "PAINT", "PIANO", "PILOT", "PIZZA", "PLANT", "QUEEN", "RIVER", "ROBOT",
+            "SHEEP", "SHIRT", "SNAKE", "SPACE", "SPOON", "STONE", "STORM", "SUGAR", "TABLE", "TIGER",
+            "TOAST", "TRAIN", "WATER", "WHALE", "WORLD", "ZEBRA", "BLOCK", "SWORD", "CROWN", "TOWER",
+        ],
+        letterPattern: /^[a-zA-Z]$/,
+        messages: {
+            rowFull: "The row is already full",
+            tooShort: "Five letters needed",
+            notAWord: "That word isn't in the list",
+            win: "Well done, you guessed the word!",
+            lose: (word) => `Out of tries :( The word was ${word}. Switch language or refresh to play again`,
+        },
+    },
+};
 
 const COLORS = {
     correct: "#538d4e", // right letter, right place
@@ -20,17 +80,17 @@ const COLORS = {
     absent: "#3a3a3c",  // letter not in the word
 };
 
-type LetterResult = "correct" | "present" | "absent";
+let language: Language = LANGUAGES.he;
 
 const game = {
-    secretWord: pickRandomWord(),
+    secretWord: "",
     row: 1,
     guess: "",
     isOver: false,
 };
 
 function pickRandomWord(): string {
-    return WORDS[Math.floor(Math.random() * WORDS.length)];
+    return language.words[Math.floor(Math.random() * language.words.length)];
 }
 
 function getCell(row: number, column: number): HTMLElement | null {
@@ -49,14 +109,15 @@ function addLetter(letter: string): void {
         return;
     }
     if (game.guess.length === WORD_LENGTH) {
-        showMessage("השורה כבר מלאה");
+        showMessage(language.messages.rowFull);
         return;
     }
 
-    game.guess += letter.trim();
+    const normalized = letter.trim().toUpperCase();
+    game.guess += normalized;
     const cell = getCell(game.row, game.guess.length);
     if (cell) {
-        cell.textContent = letter.trim();
+        cell.textContent = normalized;
     }
     showMessage("");
 }
@@ -78,11 +139,11 @@ function submitGuess(): void {
         return;
     }
     if (game.guess.length < WORD_LENGTH) {
-        showMessage("צריך חמש אותיות");
+        showMessage(language.messages.tooShort);
         return;
     }
-    if (!WORDS.includes(game.guess)) {
-        showMessage("המילה הזו לא קיימת במאגר");
+    if (!language.words.includes(game.guess)) {
+        showMessage(language.messages.notAWord);
         return;
     }
 
@@ -90,12 +151,12 @@ function submitGuess(): void {
 
     if (game.guess === game.secretWord) {
         game.isOver = true;
-        showMessage("כל הכבוד, אתה קוסם אמיתי! ניחשת נכון את המילה וניצחת!");
+        showMessage(language.messages.win);
         return;
     }
     if (game.row === MAX_ROWS) {
         game.isOver = true;
-        showMessage(`לא הצלחת לנחש הפעם :( המילה הייתה ${game.secretWord}. רענן את הדף כדי לשחק שוב`);
+        showMessage(language.messages.lose(game.secretWord));
         return;
     }
 
@@ -154,13 +215,98 @@ function paintKey(letter: string, result: LetterResult): void {
     key.style.background = COLORS[result];
 }
 
-// Physical keyboard support (works with a Hebrew keyboard layout).
+// ---- Setup: building the page for the current language ----
+
+function createKey(label: string, className: string, onClick: () => void): HTMLButtonElement {
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = className;
+    key.textContent = label;
+    key.addEventListener("click", onClick);
+    return key;
+}
+
+function buildKeyboard(): void {
+    const keyboard = document.getElementById("keyboard");
+    if (!keyboard) {
+        return;
+    }
+    keyboard.replaceChildren();
+
+    language.keyboardRows.forEach((letters, index) => {
+        const row = document.createElement("div");
+        row.className = "keyboard-row";
+        const isLastRow = index === language.keyboardRows.length - 1;
+
+        if (isLastRow) {
+            row.append(createKey(language.enterLabel, "key wide", submitGuess));
+        }
+        for (const letter of letters) {
+            const key = createKey(letter, "key", () => addLetter(letter));
+            key.id = letter;
+            row.append(key);
+        }
+        if (isLastRow) {
+            const deleteKey = createKey("", "key wide", deleteLetter);
+            deleteKey.setAttribute("aria-label", "Delete");
+            const icon = document.createElement("img");
+            icon.src = "delete-icon.png";
+            icon.alt = "";
+            deleteKey.append(icon);
+            row.append(deleteKey);
+        }
+        keyboard.append(row);
+    });
+}
+
+function startNewGame(): void {
+    game.secretWord = pickRandomWord();
+    game.row = 1;
+    game.guess = "";
+    game.isOver = false;
+
+    document.querySelectorAll<HTMLElement>(".cell").forEach((cell) => {
+        cell.textContent = "";
+        cell.style.background = "";
+    });
+    showMessage("");
+}
+
+function setLanguage(code: "he" | "en"): void {
+    language = LANGUAGES[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = language.direction;
+
+    const title = document.getElementById("title");
+    if (title) {
+        title.textContent = language.title;
+    }
+    const switchButton = document.getElementById("language-switch");
+    if (switchButton) {
+        switchButton.textContent = language.switchLabel;
+    }
+
+    buildKeyboard();
+    startNewGame();
+}
+
+// Physical keyboard support (Hebrew or English layout, matching the current language).
 document.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Enter") {
+        event.preventDefault(); // otherwise Enter also "clicks" the last on-screen key that was pressed
         submitGuess();
     } else if (event.key === "Backspace") {
         deleteLetter();
-    } else if (/^[א-ת]$/.test(event.key)) {
+    } else if (language.letterPattern.test(event.key)) {
         addLetter(event.key);
     }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const switchButton = document.getElementById("language-switch");
+    switchButton?.addEventListener("click", () => {
+        setLanguage(language === LANGUAGES.he ? "en" : "he");
+        switchButton.blur(); // so Enter submits a guess instead of switching again
+    });
+    setLanguage("he");
 });
