@@ -16,7 +16,15 @@ Wordle in two languages: guess the five-letter word in six tries. Switch between
 - Responsive layout that also works on phones
 
 ## How it's built
-TypeScript, HTML and CSS, with no frameworks. Everything that depends on the language (word list, keyboard layout, text direction and messages) lives in one `Language` object per language in `wordle.ts`; the game logic is shared. Adding another language means adding one more object. `wordle.js` is the JavaScript version of `wordle.ts` that the page loads.
+TypeScript, HTML and CSS, with no frameworks.
+
+| File | What it does |
+|---|---|
+| `languages.ts` | Everything that depends on the language (secret words, keyboard layout, text direction, messages): one `Language` object per language. Adding a language means adding one more object. |
+| `wordle.ts` | The shared game: input, scoring, drawing the board and keyboard. |
+| `styles.css` | Layout and colors (green / yellow / gray come from each cell's `data-result`). |
+
+`languages.js` and `wordle.js` are the JavaScript versions that the page loads.
 
 ## Run locally
 Open `index.html` in a browser.
