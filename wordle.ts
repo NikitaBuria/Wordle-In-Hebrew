@@ -14,12 +14,11 @@ interface Language {
     switchLabel: string; // label of the button that switches to the *other* language
     keyboardRows: string[];
     enterLabel: string;
-    words: string[];
+    words: string[]; // the secret word is picked from here; any 5-letter guess is accepted
     letterPattern: RegExp; // which physical-keyboard keys count as letters
     messages: {
         rowFull: string;
         tooShort: string;
-        notAWord: string;
         win: string;
         lose: (word: string) => string;
     };
@@ -44,7 +43,6 @@ const LANGUAGES: Record<"he" | "en", Language> = {
         messages: {
             rowFull: "השורה כבר מלאה",
             tooShort: "צריך חמש אותיות",
-            notAWord: "המילה הזו לא קיימת במאגר",
             win: "כל הכבוד, אתה קוסם אמיתי! ניחשת נכון את המילה וניצחת!",
             lose: (word) => `לא הצלחת לנחש הפעם :( המילה הייתה ${word}. רענן את הדף כדי לשחק שוב`,
         },
@@ -67,7 +65,6 @@ const LANGUAGES: Record<"he" | "en", Language> = {
         messages: {
             rowFull: "The row is already full",
             tooShort: "Five letters needed",
-            notAWord: "That word isn't in the list",
             win: "Well done, you guessed the word!",
             lose: (word) => `Out of tries :( The word was ${word}. Switch language or refresh to play again`,
         },
@@ -140,10 +137,6 @@ function submitGuess(): void {
     }
     if (game.guess.length < WORD_LENGTH) {
         showMessage(language.messages.tooShort);
-        return;
-    }
-    if (!language.words.includes(game.guess)) {
-        showMessage(language.messages.notAWord);
         return;
     }
 
