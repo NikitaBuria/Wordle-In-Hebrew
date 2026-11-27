@@ -2,7 +2,7 @@
 
 Wordle in two languages: guess the five-letter word in six tries. Switch between Hebrew and English with the button in the corner.
 
-**[▶ Play in the browser](https://nikitaburia.github.io/Wordle-In-Hebrew/)**
+**[▶ Play in the browser](https://nikitaburia.github.io/wordle/index.html)**
 
 | Hebrew | English |
 |---|---|
